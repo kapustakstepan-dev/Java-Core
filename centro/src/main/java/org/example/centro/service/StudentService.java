@@ -4,7 +4,9 @@ import jakarta.transaction.Transactional;
 import org.example.centro.model.Student;
 import org.example.centro.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,12 +38,16 @@ public class StudentService {
     }
 
     public Student add(Student student){
-        Optional<Student> studentFind = repository.findByMail(student.getMail());
-        if (studentFind.isPresent()){
+        /*Optional<Student> studentFind = repository.findByMail(student.getMail());
+        if (!studentFind.isPresent()){
             return repository.save(student);
         } else {
             return  null;
         }
+
+         */
+        return repository.save(student);
+
     }
 
     public String  updateByMail(String mail, Student student){
@@ -70,6 +76,19 @@ public class StudentService {
         }
         return "No se puede agregar";
 
+    }
+
+    public int updateByAddress(String address, int phone){
+        List<Student> list = repository.findByAddress(address);
+        for (Student item : list ){
+            item.setPhone(phone);
+            repository.save(item);
+        }
+        return list.size();
+    }
+
+    public Optional<Student> getByMail(String mail){
+        return repository.findByMail(mail);
     }
 
 
