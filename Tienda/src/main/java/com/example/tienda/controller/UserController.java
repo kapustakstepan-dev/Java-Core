@@ -69,6 +69,56 @@ public class UserController implements Initializable {
         actions();
     }
 
+    private void instances() {
+
+        tasklist = new Task<List<Product>>() {
+            @Override
+            protected List<Product> call() throws Exception {
+                try {
+                    Gson gson = new Gson();
+                    String URL = "https://dummyjson.com/products";
+                    HttpClient client = HttpClient.newHttpClient();
+                    HttpRequest request = HttpRequest.newBuilder().uri(URI.create(URL)).GET().build();
+                    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                    String body = response.body();
+
+                    System.out.println("asd");
+                    ResponseProducts responseProducts = gson.fromJson(body, ResponseProducts.class);
+
+                    return responseProducts.getProducts();
+
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                } catch (InterruptedException e) {
+                    System.out.println(e.getMessage());
+                }
+                return new ArrayList<Product>();
+            }
+        };
+
+        //cargar JSON en la tabla
+
+    }
+
+    private void initGUI() {
+        Thread thread = new Thread(tasklist);
+        thread.setDaemon(true);
+        thread.start();
+        colID.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colName.setCellValueFactory(new PropertyValueFactory<>("title"));
+        colPrice.setCellValueFactory(new PropertyValueFactory<>("price"));
+        tasklist.setOnSucceeded(new EventHandler<WorkerStateEvent>() {
+            @Override
+            public void handle(WorkerStateEvent workerStateEvent) {
+                // tasklist.getValue().forEach(Product::mostrarDatos);
+                observableListProducts = FXCollections.observableArrayList(tasklist.getValue());
+                System.out.println(observableListProducts.size());
+                filteredListProducts = new FilteredList<>(observableListProducts);
+                tableViewProd.setItems(filteredListProducts);
+            }
+        });
+    }
+
     private void actions() {
         editFiltrar.textProperty().addListener(new ChangeListener<String>() {
             @Override
@@ -157,57 +207,6 @@ public class UserController implements Initializable {
     private void mostrarFotmato(){
         txtTotal.setText(String.format("Total: %.2f € (%d)",
                 user.getTotalCarrito(), user.getCarrito().size()));
-    }
-
-    private void initGUI() {
-        Thread thread = new Thread(tasklist);
-        thread.setDaemon(true);
-        thread.start();
-        colID.setCellValueFactory(new PropertyValueFactory<>("id"));
-        colName.setCellValueFactory(new PropertyValueFactory<>("title"));
-        colPrice.setCellValueFactory(new PropertyValueFactory<>("price"));
-        tasklist.setOnSucceeded(new EventHandler<WorkerStateEvent>() {
-            @Override
-            public void handle(WorkerStateEvent workerStateEvent) {
-               // tasklist.getValue().forEach(Product::mostrarDatos);
-                observableListProducts = FXCollections.observableArrayList(tasklist.getValue());
-                System.out.println(observableListProducts.size());
-                filteredListProducts = new FilteredList<>(observableListProducts);
-                tableViewProd.setItems(filteredListProducts);
-            }
-        });
-    }
-
-    private void instances() {
-
-        tasklist = new Task<List<Product>>() {
-            @Override
-            protected List<Product> call() throws Exception {
-                try {
-                    Gson gson = new Gson();
-                    String URL = "https://dummyjson.com/products";
-                    HttpClient client = HttpClient.newHttpClient();
-                    HttpRequest request = HttpRequest.newBuilder().uri(URI.create(URL)).GET().build();
-                    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-                    String body = response.body();
-
-                    System.out.println("asd");
-                    ResponseProducts responseProducts = gson.fromJson(body, ResponseProducts.class);
-                    System.out.println("qwe");
-
-                    return responseProducts.getProducts();
-
-                } catch (IOException e) {
-                    System.out.println(e.getMessage());
-                } catch (InterruptedException e) {
-                    System.out.println(e.getMessage());
-                }
-                return new ArrayList<Product>();
-            }
-        };
-
-        //cargar JSON en la tabla
-
     }
 
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje){

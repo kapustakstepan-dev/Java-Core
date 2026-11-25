@@ -75,6 +75,11 @@ public class User {
         this.carrito = carrito;
     }
 
+    @Override
+    public String toString() {
+        return name + " " + surname;
+    }
+
     public double getTotalCarrito(){
         return carrito.stream().mapToDouble(Product::getPrice).sum();
     }

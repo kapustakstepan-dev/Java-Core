@@ -40,7 +40,7 @@ public class DataSet {
     public static Object[] getLogin(String mail, String pass){
         for (User user : listUser){
             if (user.getPass().equalsIgnoreCase(pass) && user.getMail().equalsIgnoreCase(mail)){
-                return new Object[]{user.getMail(), user.getPass()};
+                return new Object[]{user.getMail(), user.getProfile()};
             }
         }
 
