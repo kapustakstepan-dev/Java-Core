@@ -1,32 +1,46 @@
-const btn = document.querySelector("#btnUser");
-const input = document.querySelector("#inputUser");
-const colMusc = document.querySelector("#colMusc");
-const colFem = document.querySelector("#colFem");
+const fieldText = document.querySelector("#fieldText");
+const btnBuscar = document.querySelector("#btnBuscar");
+const columMale = document.querySelector("#columMale");
+const columFemale = document.querySelector("#columFamale");
 
-let URL = "https://randomuser.me/api/?results=";
+btnBuscar.addEventListener("click", () => configurarBusqueda());
 
-btn.addEventListener("click", () => {
-  colFem.innerHTML = "";
-  colMusc.innerHTML = "";
-  let numberUser = input.value;
-  fetch(URL + numberUser)
-    .then(data, data.json())
-    .then(dataJSON, () => {
-      dataJSON.results.forEach((item) => {
-        let nodo = `<div class="col">
-            <div class="card">
-            <h4 class="card-title>${item.name.first} > ${item.name.last} </h4>
-            <img src="${item.picture.medium}" class="card-img-top" alt="..."></img>
-            <span>${item.email}</span>
-            <button class='btn'>Fav</button>
-            </div>
-            </div>`;
+function configurarBusqueda() {
+  let url = `https://randomuser.me/api/?results=${fieldText.value}`;
 
-        if (item.gender == "male") {
-          colMusc.innerHTML += nodo;
-        } else {
-          colFem.innerHTML += nodo;
+  fetch(url)
+    .then((data) => data.json())
+    .then((dataJSON) => {
+      dataJSON.results.forEach((element) => {
+        //createCard(element);
+        let nodo = `<div class="card" style="width: 18rem;">
+  <div class="card-body">
+    <center><h5 class="mt-2 mb-0">${element.name.first}</h5></center>
+    <img src="${element.picture.medium}" class="card-img" alt="...">
+    
+    <p class="card-text fg-2">${element.email}</p>
+  </div>
+</div>`;
+
+        if (element.gender == "male") {
+          columMale.innerHTML += nodo;
+        } else if (element.gender == "female") {
+          columFemale.innerHTML += nodo;
         }
       });
+    })
+    .catch(() => {
+      console.log("Contestacion incorrecta");
     });
-});
+}
+
+
+
+"results": [
+{
+"gender": "male",
+"name": {
+"title": "Mr",
+"first": "Tracy",
+"last": "Jennings"
+},

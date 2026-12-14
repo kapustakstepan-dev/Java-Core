@@ -19,8 +19,20 @@
   </head>
   <body>
     <h1 style="text-align: center">BlackJack</h1>
-    <div>
-      <button onclick="play()">Empexar la partida</button>
+    <br />
+    <div style="text-align: center">
+      <button class="btn btn-success" onclick="play()">
+        Empezar la partida
+      </button>
     </div>
+
+    <p id="salidaCartas" style="text-align: center; margin-top: 20px"></p>
+    <div class="container">
+      <div id="jugador" class="row"></div>
+    </div>
+
+    <script src="./model/Card.js"></script>
+    <script src="./model/Player.js"></script>
+    <script src="./index.js"></script>
   </body>
 </html>
